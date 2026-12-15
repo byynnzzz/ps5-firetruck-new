@@ -1,0 +1,2 @@
+#pragma once
+typedef int esp_err_t; enum { ESP_OK=0, ESP_ERR_INVALID_STATE=0x103, ESP_ERR_NVS_NO_FREE_PAGES=0x110d, ESP_ERR_NVS_NEW_VERSION_FOUND=0x1110 };

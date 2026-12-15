@@ -1,0 +1,176 @@
+# AGENTS.md — 微算機期末專題 第 18 組「PS5 履帶消防車」
+
+> 給組員和 Codex 的交接說明。最後更新：2026-12-14（測試流程第 0～6 步通過）。
+> 回覆、程式註解一律用**繁體中文**。
+
+## 1. 專題概要
+
+用 PS5 DualSense 手把遙控一台履帶消防車：
+
+```
+PS5 手把 ─藍牙─▶ ESP32（Bluepad32，純 ESP-IDF）─UART 19200─▶ PIC18F4520（XC8 / MPLAB X）
+                                    ◀── "!R" 震動、"!L" 燈條、"S ..." 狀態 ───
+```
+
+- **PIC18F4520 是主控**：I/O、邏輯、計時都在 PIC 上，這是課程重點。
+- **ESP32 只負責轉送**：手把資料打包給 PIC，PIC 的指令轉成手把震動和燈條；另外處理 NFC（RC522）。
+
+### 硬性限制（不要改）
+1. ESP32 **不能用 Arduino**，只用 ESP-IDF + Bluepad32。
+2. PIC 用 **MPLAB X + XC8** 編譯，**PICkit 4** 燒錄。
+3. 電池用 3 號鹼性電池 8 顆（約 12V），不用充電電池。
+4. PIC、降壓模組、ESP32 放同一塊麵包板。不加喇叭。
+
+## 2. Repo 結構
+
+| 路徑 | 內容 |
+|---|---|
+| `ps5_lab.X/` | MPLAB X 專案（`main.c` + `nbproject/`）。用 MPLAB 直接開這個資料夾 |
+| `ps5_lab.X/backup/` | 舊版程式，只當參考，**不要加進專案**（會 main 重複定義） |
+| `esp32/my_platform.c` | ESP32 程式，放到 Bluepad32 的 `examples/esp32/main/` |
+| `esp32/main_CMakeLists.txt` | 取代 Bluepad32 範例的 `main/CMakeLists.txt` |
+| `esp32/sdkconfig_firetruck.txt` | 追加到 `sdkconfig.defaults` 的設定 |
+| `esp32/setup_esp32.bat` | Windows 一鍵：找 ESP-IDF → clone Bluepad32 → 套 patch → 放程式 → build/flash/monitor |
+| `docs/wiring.html` | 電路圖（瀏覽器打開） |
+| `tools/mock_pic/`, `tools/mock_esp/` | 沒有硬體時用 gcc 做語法檢查的假標頭檔 |
+
+線上文件（作者分享後才看得到）：
+- 電路圖：https://claude.ai/artifact/XoNzgKRQPGTKFkTXB37D2R
+- 元件逐一測試流程（含結果紀錄表）：https://claude.ai/artifact/NQtoMHCrTM8ryDUD7DCTRj
+
+## 3. 2026-12-15 倒車雷達
+
+此版已啟用 NFC（f2 bit5 表示刷卡），刷卡長震與警笛各自優先。HY-SRF05 的 OUT 留空。手動倒車或回放後退時，rad=0 靜音、1 慢、2 中、3 快、4 長鳴。門檻依序為 50、30、15、5 cm（含）。stop=1 時兩側輸出歸零。持續後拉時，近距離停車需回到有效距離至少 8 cm 才解除。d=0 無回應時禁止倒車，d=999 代表超出範圍。USE_MOTOR 仍為 0。
+
+### 先前測試紀錄（2026-12-14）
+
+照「元件逐一測試流程」進行中，**第 0～6 步已通過**。履帶馬達還沒到。
+
+| 步驟 | 項目 | 狀態 |
+|---|---|---|
+| 0–2 | 電源、電位轉換、PIC 開機 | ✅ |
+| 3 | ESP32 + PS5 手把 | ✅（連線後燈條藍色，終端機有 `x= y= ... unlocked`） |
+| 4 | ESP32 → PIC（經電位轉換模組 RXO→RXI） | ✅ `bad=0` |
+| 5 | PIC → ESP32（1k/2k 分壓） | ✅ 終端機出現 `PIC: S ...` |
+| 6 | 4 顆警示燈、大燈、噴水 LED、蜂鳴器、△ 警笛、R1/L1 換檔嗶聲、有火警報 | ✅ |
+| 7 | 火焰模組 AO | 進行中：接模組時要**拔掉第 3 腳的 9.1kΩ 上拉** |
+| 8 | RC522 | 排針未焊，`NFC_ENABLE 0` |
+| 9–10 | 電池盒、LM2596 | 進行中：LM2596 還沒確認調到 5.0V，**調好前 OUT 不可接麵包板** |
+| 11–13 | LCD、超音波、SG90 | 已接（SG90 除外）未測；SG90 等電池＋LM2596 供電再接 |
+
+韌體：PIC `main.c` 已含「連線判斷用 int16_t 比較」修正（修好 △ 警笛一開就被關掉、4 顆燈偶爾閃一下）並已燒錄。ESP32 為 `NFC_ENABLE 0`、`WIFI_ENABLE 0`。
+
+### 測試時踩過的雷（接線前必看）
+1. **第 3 腳不可直接接 5V**：沒接火焰模組時要經 9.1kΩ（~10kΩ）上拉。直接接 5V 時，拿 GND 碰第 3 腳＝5V 短路，TTL 紅線發燙、電腦 USB 斷電（滑鼠也卡）。
+2. **電源電容用 10~100µF**：1000µF 插電瞬間湧入電流會讓電腦 USB 斷電。
+3. **蜂鳴器保護**：有源 DC6V 蜂鳴器 + 接 +5V、− 接 A 排；A 排用跳線直接接 33、37 腳（**不要串 220Ω**，串了電壓不夠、完全不響）。D5LC20（雙二極體 TO-220）**中腳＝陰極接 +5V、左腳接 A 排、右腳不接**，當飛輪二極體；旁邊 100µF。沒加保護時按 △ 會讓 ESP32 的 USB 斷線重開（`POWERON_RESET`）。
+4. **LED 不亮先查短腳有沒有真的接到 GND**（麵包板接觸不良、GND 排中間斷開）。用探針一碰就會亮＝接觸不良。
+5. 任何零件或 TTL 紅線**發燙＝短路**，立刻拔 TTL 線，一條一條接回找原因。
+6. 用 LED 測 12V 電池盒：電阻要**串在電池和 LED 中間**、≥1kΩ（建議 9.1kΩ），插在麵包板上再接電池，不要用手拿著碰。
+7. ESP32 的 VIN 不接；PICkit 只在燒錄時插。
+
+### 零件替代（已決定）
+- 1N5819 → 用手上的 **20V 5A 蕭特基**（或 1N4007）。1N4106 是 12V 稽納，只適合小水泵的保護二極體。
+- S8050 → **2N2219A**（TO-39 金屬殼，凸片旁是 E，順時針 B、C，外殼＝C）。
+- Sharp GP2Y0A21 → 改用 FC-51 紅外避障或第二顆 HC-SR04（程式還沒寫）。
+- 水泵 → 5V 微型潛水泵；矽膠管 → 水族打氣管。
+
+## 4. 編譯與燒錄
+
+### PIC
+- 裝置 PIC18F4520，XC8，內部振盪 4 MHz（`OSC = INTIO67`），`MCLRE = OFF`。
+- MPLAB 開 `ps5_lab.X`，按 **Make and Program Device**。
+- 用 TTL 供電時，Project Properties → PICkit 4 → Power 要**關掉**「Power target circuit from PICkit 4」。
+
+### ESP32（Windows）
+- ESP-IDF **v5.5.x** 裝在 `C:\Espressif`（Offline Installer）。6.0 以上路徑不同，腳本找不到。
+- 雙擊 `esp32/setup_esp32.bat` 即可：它會用 `C:\Espressif\tools\idf-python` 和 `idf-git`、第一次執行 `install.bat` 建 Python 環境、clone Bluepad32 到 `%USERPROFILE%\bluepad32`、套 `external/patches/*.patch`、放程式、`idf.py build flash monitor`。
+- 晶片要是 ESP32（WROOM-32），C3/S3 沒有傳統藍牙，PS5 手把連不上。
+- 已踩過的坑：
+  - 藍牙＋Wi-Fi 一起開會 **IRAM 溢位約 19KB** → `sdkconfig_firetruck.txt` 把 Wi-Fi/FreeRTOS 的 IRAM 最佳化關掉、改 `-Os`、分割區改 `SINGLE_APP_LARGE`。
+  - ESP-IDF 開 `-Werror`：沒用到的 `static const` 會編譯失敗 → 加 `__attribute__((unused))`。
+  - `No serial ports found`：ESP32 的 USB 沒插好或是只能充電的線。
+  - 終端機離開監看：Ctrl + ]。
+
+## 5. 接線（目前版本）
+
+PIC 缺口朝上：左排 1→20 由上往下，右排 21→40 由下往上。
+
+| 腳 | 名稱 | 用途 |
+|---|---|---|
+| 1 | MCLR | PICkit 1 |
+| 3 | RA1/AN1 | 火焰 AO；沒接模組時經 **9.1kΩ** 接 +5V（不可直接接 5V、不可浮接） |
+| 4 | RA2/AN2 | 電池分壓 20k/10k（之後，`USE_BATT`） |
+| 7 | RA5/AN4 | 光敏 GL5528 + 10k（目前不用，`USE_LDR 0`，大燈用 R3） |
+| 11、32 | VDD | +5V，各與 12、31 之間並 0.1µF 或電解電容 |
+| 12、31 | VSS | GND |
+| 16、17、19、20、21 | RC1、RC2、RD0、RD1、RD2 | DRV8833 馬達（之後，`USE_MOTOR`） |
+| 18 | RC3 | SG90 訊號（Timer1 軟體 PWM） |
+| 22 | RD3 | 大燈 ×2（各串 330Ω） |
+| 23 | RC4 | 超音波 Trig |
+| 24 | RC5 | 超音波 Echo（5V，直接接） |
+| 25 | RC6/TX | → 1kΩ → ESP32 GPIO16；GPIO16 → 2kΩ → GND |
+| 26 | RC7/RX | ← 電位轉換模組 RXI（HV 側）；模組 RXO（LV 側）← ESP32 GPIO17。模組 HV=5V、LV=ESP32 3V3、GND 都接 |
+| 27–30 | RD4–RD7 | 警示燈 4、3、2、1（各串 470Ω~1kΩ；按鍵 → ○=30、×=29、←=28、→=27） |
+| 33、37 | RB0、RB4 | 有源蜂鳴器「−」經 A 排直接接兩腳（「+」接 +5V）；D5LC20 中腳 +5V、左腳 A 排；旁並 100µF |
+| 34 | RB1 | 噴水指示 LED（之後換水泵＋電晶體） |
+| 35、36 | RB2、RB3 | LCD1602 I2C 背板 SDA、SCL（軟體 I2C） |
+| 39、40 | RB6、RB7 | PICkit PGC、PGD |
+
+ESP32：GPIO17 = TX2 → PIC 26；GPIO16 = RX2 ← 分壓點；RC522 = SDA 5、SCK 18、MOSI 23、MISO 19、RST 4、3.3V 接 ESP32 3V3（不能接 5V）。所有 GND 共地。
+
+PICkit 4 接頭（▲ = 第 1 腳）：1 MCLR → PIC 1，2 VDD → +5V，3 GND，4 PGD → PIC 40，5 PGC → PIC 39，6~8 不接。
+
+## 6. 通訊協定
+
+ESP32 → PIC，每 20 ms 一包 7 bytes（19200 8N1）：
+```
+0xAA, x, y, rx, f1, f2, chk(= x^y^rx^f1^f2)
+x,y,rx: int8 -100..100（左搖桿 X、Y 往前為正，右搖桿 X）
+f1: bit0 已連線, bit1 ○, bit2 ←, bit3 →, bit4 ×, bit5 △, bit6 L1, bit7 R1
+f2: bit0 □, bit1 ↑, bit2 ↓, bit3 R3, bit4 已解鎖
+```
+PIC 端：連續兩包完全相同才更新輸入；超過 500 ms 沒有合法封包＝斷線（4 顆警示燈慢閃）。
+
+PIC → ESP32（文字行）：`!R ms` 震動（可選第二參數強度 1～255，預設 192）、`!L r g b` 燈條、每 0.5 秒 `S ul= md= sr= g= l= r= fl= fi= ag= bat= ldr= hl= rc= rn= t= bad= d= rad= stop=`。ESP32 每 2 秒把 `S` 行印成 `PIC: ...`；其他行（如 `LCD 0x27`）直接印出。`d=` 為超音波公分（0 = 模組沒回應，999 = 超出範圍）。
+
+## 7. 程式重點
+
+### PIC `ps5_lab.X/main.c`
+- 開頭的功能開關：`USE_MOTOR 0`、`USE_FLAME 1`、`USE_BATT 0`、`USE_LDR 0`（R3 手動開大燈）、`USE_LCD 1`、`USE_SONAR 1`、`BUZZER_ACTIVE 1`、`BUZZER_LOWSIDE 1`。**沒接的感測器要設 0**，浮接的類比腳會亂觸發。
+- 中斷：Timer0 = 1 ms tick（每格 4 µs，`us_now()` 用它量超音波）、Timer1 = 伺服脈衝、Timer3 = 蜂鳴器、UART RX = 組封包。
+- main loop 非阻塞（`(uint16_t)(now - t_x) >= 週期`）。目前最長的阻塞：超音波每 0.1 秒最多約 30 ms、LCD 每 250 ms 約 20 ms。
+- ISR 共用的多 byte 變數讀之前關 GIE。
+- 軟體 I2C 用 TRISB2/3 模擬開汲極（LAT = 0）；蜂鳴器在 ISR 裡改 LATB0/LATB4。
+- 可調參數：`FLAME_TH`（預設 300，看 `fl=` 調）、`SERVO_*`、`LDR_*`、`BATT_LOW_MV`、`LINK_TIMEOUT_MS`。
+
+### ESP32 `esp32/my_platform.c`
+- `NFC_ENABLE`（目前 1）、`WIFI_ENABLE`（目前 0）在檔案開頭。
+- `pic_uart_task`：送封包、解析 PIC 文字行。`nfc_task`：簡易 MFRC522 讀 UID。`wifi_task`：SoftAP「FireTruck-18」＋儀表板 `192.168.4.1`。
+- 手把連上後停止藍牙掃描（讓出天線），斷線後重新掃描。
+
+### 沒有硬體時的檢查
+```
+gcc -std=c99 -Wall -Wextra -Wno-unknown-pragmas -fsyntax-only -Itools/mock_pic ps5_lab.X/main.c
+gcc -std=gnu17 -Wall -Wextra -Werror -Wno-unused-parameter -Wno-sign-compare -fsyntax-only -Itools/mock_esp esp32/my_platform.c
+```
+真正的編譯以 MPLAB/XC8 和 `idf.py build` 為準。
+
+## 8. TODO
+1. 第 7 步：接火焰模組（拔 9.1kΩ），記錄沒火／有火的 `fl=`，必要時調 `FLAME_TH`。
+2. 第 9–10 步：電池盒確認 ~12V；用電表把 LM2596 調到 5.0V 再改電池供電、`USE_BATT 1`。電池盒沒開關 → 加船型開關串在紅線。
+3. 第 11–12 步：LCD（終端機應印 `LCD 0x27`）、超音波（`d=` 目前亂跳，檢查接線）。
+4. 第 8 步：RC522 焊排針 → `NFC_ENABLE 1`。
+5. 第 13 步：SG90（LM2596 供電，旁並 470µF）。
+6. 若之後 USB/電池供電仍被蜂鳴器干擾：改用 2N2219A 推蜂鳴器（基極 1kΩ），改用後 `BUZZER_LOWSIDE 0`。
+7. 馬達到貨 → `USE_MOTOR 1`，調 `Y_INVERT`、`TURN_INVERT`、`MIN_PCT`。
+8. 倒車雷達實車測試、前方避障感測器程式。
+9. 設計報告（Claude Docs）還寫著舊的 4-bit LCD 接法，要更新。
+
+## 9. 給 Codex 的規則
+- 繁體中文回覆與註解；不要用 Arduino API。
+- PIC 程式：C99、不用 `float`、不用 `printf`、不用動態記憶體。
+- 改封包格式時 `main.c` 和 `my_platform.c` 一起改，並更新本檔第 6 節。
+- 新增零件：加 `USE_xxx` 開關、更新第 5 節，確認不和既有腳位衝突（RC3 伺服、RB2/RB3 I2C、RB6/RB7 PICkit、RC4/RC5 超音波）。
+- 不要動 `#pragma config`，除非清楚原因。
+- 每次改完跑第 7 節的語法檢查。

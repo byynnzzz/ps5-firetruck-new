@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS5 履帶消防車 控制台版 電路圖</title>
+<style>
+body{margin:0;background:#f4f2ee;color:#1b2430;font-family:'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif}
+header{background:#e8251a;color:#fff;padding:16px 24px}
+header h1{margin:0;font-size:22px} header p{margin:4px 0 0;font-size:14px;opacity:.9}
+.wrap{max-width:1540px;margin:0 auto;padding:16px}
+.sheet{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:auto}
+.sheet svg{display:block;width:100%;min-width:1100px;height:auto}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px}
+.card{background:#fff;border-radius:12px;padding:14px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h2{font-size:16px;margin:0 0 8px} .card ol,.card ul{margin:0;padding-left:20px;line-height:1.75;font-size:14px}
+.warn{border-left:5px solid #d62828}
+@media print{header{-webkit-print-color-adjust:exact;print-color-adjust:exact} .sheet{box-shadow:none} .sheet svg{min-width:0} body{background:#fff}}
+</style></head><body>
+<header><h1>PS5 履帶消防車 · 控制台展示版 電路圖</h1><p>第 18 組｜PIC18F4520 + ESP32｜對應程式 main.c（控制台版）與 my_platform.c｜更新：2026-12-13 整塊板子目前的接法</p></header>
+<div class="wrap">
+<div class="sheet"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1320" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif">
+<style>.tg{fill:#fff;font-size:12px;font-weight:700}.lb{font-size:13px;fill:#222}.rv{font-size:12px;fill:#333}
+.pt{font-size:15px;font-weight:700;fill:#222}.bt{font-size:14px;font-weight:700;fill:#1b2430}.pn{font-size:11.5px;fill:#1b2430}
+.pnx{font-size:11.5px;fill:#9aa0a6}.pw{font-size:12px;font-weight:700}.nt{font-size:12px;fill:#555}</style>
+<rect width="1500" height="1320" fill="#fff"/>
+<rect x="20" y="20" width="1460" height="190" rx="10" fill="#fbfaf7" stroke="#d8d3c8"/>
+<text x="32" y="42" class="pt" text-anchor="start">① 電源（目前用 USB-TTL 線供 5V，電池之後再接）</text>
+<rect x="50" y="58" width="170" height="130" rx="6" fill="#e7f0ff" stroke="#334" stroke-width="1.6"/>
+<text x="135.0" y="78" class="bt" text-anchor="middle">USB-TTL 線</text>
+<text x="135" y="98" class="rv" text-anchor="middle">（CH340 / CP2102）</text>
+<text x="135" y="118" class="nt" text-anchor="middle">插電腦 USB</text>
+<text x="214" y="144" class="pn" text-anchor="end">5V</text>
+<polyline points="220,140 300,140" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<text x="214" y="164" class="pn" text-anchor="end">GND</text>
+<polyline points="220,160 300,160" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="214" y="182" class="pnx" text-anchor="end">TXD / RXD / 3V3</text>
+<text x="226" y="182" class="pnx" text-anchor="start">不接</text>
+<polyline points="300,140 300,120" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="300,120 300,112" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="291,112 309,112" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round"/>
+<text x="300" y="107" class="pw" text-anchor="middle" style="fill:#d62828">+5V</text>
+<polyline points="300,140 420,140" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="300" cy="140" r="3.5" fill="#222"/>
+<polyline points="300,160 420,160" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="420,160 420,168" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="410,168 430,168" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="414,172 426,172" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="418,176 422,176" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="370,147 390,147" fill="none" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M370,156 Q380,151 390,156" fill="none" stroke="#222" stroke-width="2.5"/>
+<text x="366" y="145" class="rv" text-anchor="end">+</text>
+<text x="394" y="154" class="rv" text-anchor="start"></text>
+<text x="392" y="128" class="rv" text-anchor="start">100µF</text>
+<circle cx="380" cy="140" r="3.5" fill="#222"/>
+<circle cx="380" cy="160" r="3.5" fill="#222"/>
+<text x="450" y="92" class="lb" text-anchor="start">5V 給：PIC、7 顆 LED、蜂鳴器、火焰、LCD、超音波、電位轉換 HV</text>
+<text x="450" y="114" class="lb" text-anchor="start">電源上的電容用 10~100µF；1000µF 插電瞬間會讓電腦 USB 斷電</text>
+<text x="450" y="136" class="lb" text-anchor="start">TTL 線最多約 500mA；SG90 要等電池＋LM2596 再接</text>
+<rect x="1000" y="52" width="200" height="120" rx="6" fill="#e8f5e9" stroke="#334" stroke-width="1.6"/>
+<text x="1100.0" y="72" class="bt" text-anchor="middle">ESP32 自己插 USB</text>
+<text x="1100" y="98" class="nt" text-anchor="middle">電腦另一個 USB 孔</text>
+<text x="1100" y="118" class="nt" text-anchor="middle">（同時可以看序列埠）</text>
+<text x="1100" y="148" class="pw" text-anchor="middle" style="fill:#e07a00">3V3 腳 → 電位轉換 LV、RC522</text>
+<text x="1000" y="192" class="nt" text-anchor="start">ESP32 的 5V/VIN 不要接 TTL 5V；GND 要和 TTL 接在一起</text>
+<rect x="1290" y="56" width="176" height="92" rx="8" fill="#f4f4f4" stroke="#bbb" stroke-dasharray="5 4"/>
+<text x="1300" y="76" class="nt" text-anchor="start">之後換電池：</text>
+<text x="1300" y="95" class="nt" text-anchor="start">8×AA → LM2596 5V</text>
+<text x="1300" y="114" class="nt" text-anchor="start">20k/10k 分壓 → RA2</text>
+<text x="1300" y="133" class="nt" text-anchor="start">（再把 USE_BATT 改 1）</text>
+<polyline points="450,170 468,170" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round"/>
+<text x="472" y="174" class="rv" text-anchor="start">+5V</text>
+<polyline points="508,170 526,170" fill="none" stroke="#e07a00" stroke-width="3" stroke-linejoin="round"/>
+<text x="530" y="174" class="rv" text-anchor="start">+3.3V</text>
+<polyline points="566,170 584,170" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<text x="588" y="174" class="rv" text-anchor="start">GND</text>
+<rect x="640" y="250" width="200" height="610" rx="8" fill="#2b2f36"/>
+<path d="M724.0,250 a16,16 0 0 0 32,0" fill="#fff"/>
+<text transform="translate(745.0,555) rotate(-90)" text-anchor="middle" style="fill:#fff;font-size:16px;font-weight:700">PIC18F4520 · DIP-40</text>
+<polyline points="600,268 640,268" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="272" class="pn" text-anchor="start" style="fill:#fff">1  MCLR/RE3</text>
+<rect x="492.4" y="258" width="105.6" height="20" rx="4" fill="#6d28d9"/>
+<text x="545.2" y="272" text-anchor="middle" class="tg">MCLR → PICkit</text>
+<polyline points="600,298 640,298" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="302" class="pnx" text-anchor="start" style="fill:#7d848e">2  RA0/AN0</text>
+<polyline points="600,328 640,328" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="332" class="pn" text-anchor="start" style="fill:#fff">3  RA1/AN1</text>
+<rect x="447.6" y="318" width="150.4" height="20" rx="4" fill="#1d4ed8"/>
+<text x="522.8" y="332" text-anchor="middle" class="tg">火焰 AO / 9.1kΩ 上拉</text>
+<polyline points="600,358 640,358" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="362" class="pn" text-anchor="start" style="fill:#fff">4  RA2/AN2</text>
+<rect x="482.0" y="348" width="116.0" height="20" rx="4" fill="#9aa0a6"/>
+<text x="540.0" y="362" text-anchor="middle" class="tg">電池偵測（之後）</text>
+<polyline points="600,388 640,388" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="392" class="pnx" text-anchor="start" style="fill:#7d848e">5  RA3/AN3</text>
+<polyline points="600,418 640,418" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="422" class="pnx" text-anchor="start" style="fill:#7d848e">6  RA4</text>
+<polyline points="600,448 640,448" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="452" class="pnx" text-anchor="start" style="fill:#7d848e">7  RA5/AN4</text>
+<polyline points="600,478 640,478" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="482" class="pnx" text-anchor="start" style="fill:#7d848e">8  RE0</text>
+<polyline points="600,508 640,508" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="512" class="pnx" text-anchor="start" style="fill:#7d848e">9  RE1</text>
+<polyline points="600,538 640,538" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="542" class="pnx" text-anchor="start" style="fill:#7d848e">10  RE2</text>
+<polyline points="600,568 640,568" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="572" class="pn" text-anchor="start" style="fill:#fff">11  VDD</text>
+<rect x="564.4" y="558" width="33.6" height="20" rx="4" fill="#d62828"/>
+<text x="581.2" y="572" text-anchor="middle" class="tg">+5V</text>
+<polyline points="600,598 640,598" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="602" class="pn" text-anchor="start" style="fill:#fff">12  VSS</text>
+<rect x="564.4" y="588" width="33.6" height="20" rx="4" fill="#222"/>
+<text x="581.2" y="602" text-anchor="middle" class="tg">GND</text>
+<polyline points="600,628 640,628" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="632" class="pnx" text-anchor="start" style="fill:#7d848e">13  RA7</text>
+<polyline points="600,658 640,658" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="662" class="pnx" text-anchor="start" style="fill:#7d848e">14  RA6</text>
+<polyline points="600,688 640,688" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="692" class="pnx" text-anchor="start" style="fill:#7d848e">15  RC0</text>
+<text x="596" y="692" class="pnx" text-anchor="end">馬達（之後）</text>
+<polyline points="600,718 640,718" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="722" class="pnx" text-anchor="start" style="fill:#7d848e">16  RC1</text>
+<text x="596" y="722" class="pnx" text-anchor="end">馬達（之後）</text>
+<polyline points="600,748 640,748" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="752" class="pnx" text-anchor="start" style="fill:#7d848e">17  RC2</text>
+<text x="596" y="752" class="pnx" text-anchor="end">馬達（之後）</text>
+<polyline points="600,778 640,778" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="782" class="pn" text-anchor="start" style="fill:#fff">18  RC3</text>
+<rect x="505.2" y="768" width="92.8" height="20" rx="4" fill="#9aa0a6"/>
+<text x="551.6" y="782" text-anchor="middle" class="tg">SG90（之後）</text>
+<polyline points="600,808 640,808" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="812" class="pnx" text-anchor="start" style="fill:#7d848e">19  RD0</text>
+<text x="596" y="812" class="pnx" text-anchor="end">馬達（之後）</text>
+<polyline points="600,838 640,838" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="648" y="842" class="pnx" text-anchor="start" style="fill:#7d848e">20  RD1</text>
+<text x="596" y="842" class="pnx" text-anchor="end">馬達（之後）</text>
+<polyline points="840,838 880,838" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="842" class="pnx" text-anchor="end" style="fill:#7d848e">RD2  21</text>
+<text x="884" y="842" class="pnx" text-anchor="start">馬達（之後）</text>
+<polyline points="840,808 880,808" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="812" class="pn" text-anchor="end" style="fill:#fff">RD3  22</text>
+<rect x="882.0" y="798" width="38.0" height="20" rx="4" fill="#c2185b"/>
+<text x="901.0" y="812" text-anchor="middle" class="tg">大燈</text>
+<polyline points="840,778 880,778" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="782" class="pn" text-anchor="end" style="fill:#fff">RC4  23</text>
+<rect x="882.0" y="768" width="87.0" height="20" rx="4" fill="#1d4ed8"/>
+<text x="925.5" y="782" text-anchor="middle" class="tg">超音波 Trig</text>
+<polyline points="840,748 880,748" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="752" class="pn" text-anchor="end" style="fill:#fff">RC5  24</text>
+<rect x="882.0" y="738" width="87.0" height="20" rx="4" fill="#1d4ed8"/>
+<text x="925.5" y="752" text-anchor="middle" class="tg">超音波 Echo</text>
+<polyline points="840,718 880,718" fill="none" stroke="#2b9348" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="722" class="pn" text-anchor="end" style="fill:#fff">RC6/TX  25</text>
+<rect x="882.0" y="708" width="131.6" height="20" rx="4" fill="#2b9348"/>
+<text x="947.8" y="722" text-anchor="middle" class="tg">TX → 分壓 → ESP32</text>
+<polyline points="840,688 880,688" fill="none" stroke="#2b9348" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="692" class="pn" text-anchor="end" style="fill:#fff">RC7/RX  26</text>
+<rect x="882.0" y="678" width="128.8" height="20" rx="4" fill="#2b9348"/>
+<text x="946.4" y="692" text-anchor="middle" class="tg">RX ← 電位轉換 RXI</text>
+<polyline points="840,658 880,658" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="662" class="pn" text-anchor="end" style="fill:#fff">RD4  27</text>
+<rect x="882.0" y="648" width="52.4" height="20" rx="4" fill="#c2185b"/>
+<text x="908.2" y="662" text-anchor="middle" class="tg">藍燈 2</text>
+<polyline points="840,628 880,628" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="632" class="pn" text-anchor="end" style="fill:#fff">RD5  28</text>
+<rect x="882.0" y="618" width="52.4" height="20" rx="4" fill="#c2185b"/>
+<text x="908.2" y="632" text-anchor="middle" class="tg">藍燈 1</text>
+<polyline points="840,598 880,598" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="602" class="pn" text-anchor="end" style="fill:#fff">RD6  29</text>
+<rect x="882.0" y="588" width="52.4" height="20" rx="4" fill="#c2185b"/>
+<text x="908.2" y="602" text-anchor="middle" class="tg">紅燈 2</text>
+<polyline points="840,568 880,568" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="572" class="pn" text-anchor="end" style="fill:#fff">RD7  30</text>
+<rect x="882.0" y="558" width="52.4" height="20" rx="4" fill="#c2185b"/>
+<text x="908.2" y="572" text-anchor="middle" class="tg">紅燈 1</text>
+<polyline points="840,538 880,538" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="542" class="pn" text-anchor="end" style="fill:#fff">VSS  31</text>
+<rect x="882.0" y="528" width="33.6" height="20" rx="4" fill="#222"/>
+<text x="898.8" y="542" text-anchor="middle" class="tg">GND</text>
+<polyline points="840,508 880,508" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="512" class="pn" text-anchor="end" style="fill:#fff">VDD  32</text>
+<rect x="882.0" y="498" width="33.6" height="20" rx="4" fill="#d62828"/>
+<text x="898.8" y="512" text-anchor="middle" class="tg">+5V</text>
+<polyline points="840,478 880,478" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="482" class="pn" text-anchor="end" style="fill:#fff">RB0  33</text>
+<rect x="882.0" y="468" width="65.4" height="20" rx="4" fill="#c2185b"/>
+<text x="914.7" y="482" text-anchor="middle" class="tg">蜂鳴器 −</text>
+<polyline points="840,448 880,448" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="452" class="pn" text-anchor="end" style="fill:#fff">RB1  34</text>
+<rect x="882.0" y="438" width="66.8" height="20" rx="4" fill="#c2185b"/>
+<text x="915.4" y="452" text-anchor="middle" class="tg">噴水 LED</text>
+<polyline points="840,418 880,418" fill="none" stroke="#0a8f8f" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="422" class="pn" text-anchor="end" style="fill:#fff">RB2  35</text>
+<rect x="882.0" y="408" width="62.4" height="20" rx="4" fill="#0a8f8f"/>
+<text x="913.2" y="422" text-anchor="middle" class="tg">LCD SDA</text>
+<polyline points="840,388 880,388" fill="none" stroke="#0a8f8f" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="392" class="pn" text-anchor="end" style="fill:#fff">RB3  36</text>
+<rect x="882.0" y="378" width="62.4" height="20" rx="4" fill="#0a8f8f"/>
+<text x="913.2" y="392" text-anchor="middle" class="tg">LCD SCL</text>
+<polyline points="840,358 880,358" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="362" class="pn" text-anchor="end" style="fill:#fff">RB4  37</text>
+<rect x="882.0" y="348" width="126.0" height="20" rx="4" fill="#c2185b"/>
+<text x="945.0" y="362" text-anchor="middle" class="tg">蜂鳴器 −（並 33）</text>
+<polyline points="840,328 880,328" fill="none" stroke="#bbb" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="332" class="pnx" text-anchor="end" style="fill:#7d848e">RB5  38</text>
+<polyline points="840,298 880,298" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="302" class="pn" text-anchor="end" style="fill:#fff">RB6/PGC  39</text>
+<rect x="882.0" y="288" width="98.4" height="20" rx="4" fill="#6d28d9"/>
+<text x="931.2" y="302" text-anchor="middle" class="tg">PGC → PICkit</text>
+<polyline points="840,268 880,268" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linejoin="round"/>
+<text x="832" y="272" class="pn" text-anchor="end" style="fill:#fff">RB7/PGD  40</text>
+<rect x="882.0" y="258" width="98.4" height="20" rx="4" fill="#6d28d9"/>
+<text x="931.2" y="272" text-anchor="middle" class="tg">PGD → PICkit</text>
+<text x="740" y="885" class="nt" text-anchor="middle">11-12、32-31 各並一顆 0.1µF（104）去耦電容，盡量貼近腳位</text>
+<rect x="20" y="230" width="420" height="180" rx="10" fill="#fbfaf7" stroke="#d8d3c8"/>
+<text x="32" y="252" class="pt" text-anchor="start">② PICkit 4 燒錄（6 pin，▲ 是第 1 腳）</text>
+<rect x="40" y="262" width="90" height="132" rx="6" fill="#ede7f6" stroke="#334" stroke-width="1.6"/>
+<text x="85.0" y="282" class="bt" text-anchor="middle">PICkit 4</text>
+<text x="125" y="294" class="pn" text-anchor="end">1 MCLR</text>
+<polyline points="130,290 170,290" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linejoin="round"/>
+<rect x="170.0" y="280" width="98.4" height="20" rx="4" fill="#6d28d9"/>
+<text x="219.2" y="294" text-anchor="middle" class="tg">RE3/MCLR (1)</text>
+<text x="125" y="313" class="pn" text-anchor="end">2 VDD</text>
+<polyline points="130,309 170,309" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<rect x="170.0" y="299" width="33.6" height="20" rx="4" fill="#d62828"/>
+<text x="186.8" y="313" text-anchor="middle" class="tg">+5V</text>
+<text x="125" y="332" class="pn" text-anchor="end">3 VSS</text>
+<polyline points="130,328 170,328" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<rect x="170.0" y="318" width="33.6" height="20" rx="4" fill="#222"/>
+<text x="186.8" y="332" text-anchor="middle" class="tg">GND</text>
+<text x="125" y="351" class="pn" text-anchor="end">4 PGD</text>
+<polyline points="130,347 170,347" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linejoin="round"/>
+<rect x="170.0" y="337" width="69.6" height="20" rx="4" fill="#6d28d9"/>
+<text x="204.8" y="351" text-anchor="middle" class="tg">RB7 (40)</text>
+<text x="125" y="370" class="pn" text-anchor="end">5 PGC</text>
+<polyline points="130,366 170,366" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linejoin="round"/>
+<rect x="170.0" y="356" width="69.6" height="20" rx="4" fill="#6d28d9"/>
+<text x="204.8" y="370" text-anchor="middle" class="tg">RB6 (39)</text>
+<text x="125" y="389" class="pn" text-anchor="end">6</text>
+<polyline points="130,385 170,385" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+<text x="174" y="389" class="pnx" text-anchor="start">不接</text>
+<rect x="364" y="302" width="12" height="36" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="360" y="324" class="rv" text-anchor="end">10kΩ</text>
+<polyline points="370,302 370,292" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="370,292 370,284" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="361,284 379,284" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round"/>
+<text x="370" y="279" class="pw" text-anchor="middle" style="fill:#d62828">+5V</text>
+<polyline points="370,338 370,355 330,355" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="260.4" y="345" width="69.6" height="20" rx="4" fill="#6d28d9"/>
+<text x="295.2" y="359" text-anchor="middle" class="tg">MCLR (1)</text>
+<text x="300" y="385" class="nt" text-anchor="start">MCLR 用 10kΩ 拉到 5V</text>
+<rect x="20" y="425" width="420" height="105" rx="10" fill="#fbfaf7" stroke="#d8d3c8"/>
+<text x="32" y="447" class="pt" text-anchor="start">③ 火焰感測模組（4 pin）</text>
+<rect x="40" y="455" width="110" height="65" rx="6" fill="#e3ecff" stroke="#334" stroke-width="1.6"/>
+<text x="95.0" y="475" class="bt" text-anchor="middle">火焰模組</text>
+<rect x="40" y="455" width="110" height="68" rx="6" fill="#e3ecff" stroke="#334" stroke-width="1.6"/>
+<text x="70" y="495" class="bt" text-anchor="middle">火焰</text>
+<text x="146" y="472" class="pn" text-anchor="end">VCC</text>
+<polyline points="150,468 190,468" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<rect x="190.0" y="458" width="33.6" height="20" rx="4" fill="#d62828"/>
+<text x="206.8" y="472" text-anchor="middle" class="tg">+5V</text>
+<text x="146" y="488" class="pn" text-anchor="end">GND</text>
+<polyline points="150,484 190,484" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<rect x="190.0" y="474" width="33.6" height="20" rx="4" fill="#222"/>
+<text x="206.8" y="488" text-anchor="middle" class="tg">GND</text>
+<text x="146" y="504" class="pn" text-anchor="end">DO</text>
+<polyline points="150,500 190,500" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+<text x="194" y="504" class="pnx" text-anchor="start">不接</text>
+<text x="146" y="520" class="pn" text-anchor="end">AO</text>
+<polyline points="150,516 190,516" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="190.0" y="506" width="62.4" height="20" rx="4" fill="#1d4ed8"/>
+<text x="221.2" y="520" text-anchor="middle" class="tg">RA1 (3)</text>
+<text x="262" y="476" class="nt" text-anchor="start">AO：火越近電壓越低</text>
+<text x="262" y="494" class="nt" text-anchor="start">沒接模組時：3 腳經 9.1kΩ</text>
+<text x="262" y="512" class="nt" text-anchor="start">接 +5V（不可直接接 5V）</text>
+<rect x="20" y="545" width="420" height="120" rx="10" fill="#fbfaf7" stroke="#d8d3c8"/>
+<text x="32" y="567" class="pt" text-anchor="start">④ HC-SR04 / HC-SR05 超音波</text>
+<rect x="40" y="575" width="110" height="80" rx="6" fill="#e3ecff" stroke="#334" stroke-width="1.6"/>
+<text x="72" y="620" class="bt" text-anchor="middle">超音波</text>
+<text x="146" y="592" class="pn" text-anchor="end">VCC</text>
+<polyline points="150,588 190,588" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<rect x="190.0" y="578" width="33.6" height="20" rx="4" fill="#d62828"/>
+<text x="206.8" y="592" text-anchor="middle" class="tg">+5V</text>
+<text x="146" y="610" class="pn" text-anchor="end">Trig</text>
+<polyline points="150,606 190,606" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="190.0" y="596" width="69.6" height="20" rx="4" fill="#1d4ed8"/>
+<text x="224.8" y="610" text-anchor="middle" class="tg">RC4 (23)</text>
+<text x="146" y="628" class="pn" text-anchor="end">Echo</text>
+<polyline points="150,624 190,624" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="190.0" y="614" width="69.6" height="20" rx="4" fill="#1d4ed8"/>
+<text x="224.8" y="628" text-anchor="middle" class="tg">RC5 (24)</text>
+<text x="146" y="646" class="pn" text-anchor="end">GND</text>
+<polyline points="150,642 190,642" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<rect x="190.0" y="632" width="33.6" height="20" rx="4" fill="#222"/>
+<text x="206.8" y="646" text-anchor="middle" class="tg">GND</text>
+<text x="300" y="600" class="nt" text-anchor="start">終端機 d= 距離 cm</text>
+<text x="300" y="618" class="nt" text-anchor="start">0 = 沒回應</text>
+<text x="300" y="636" class="nt" text-anchor="start">999 = 太遠</text>
+<rect x="20" y="680" width="420" height="165" rx="10" fill="#fbfaf7" stroke="#d8d3c8"/>
+<text x="32" y="702" class="pt" text-anchor="start">⑤ SG90 伺服馬達（雲台）</text>
+<rect x="40" y="715" width="110" height="90" rx="6" fill="#fdecd8" stroke="#334" stroke-width="1.6"/>
+<text x="95" y="758" class="bt" text-anchor="middle">SG90</text>
+<text x="146" y="739" class="pn" text-anchor="end">橘</text>
+<polyline points="150,735 200,735" fill="none" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+<rect x="200.0" y="725" width="69.6" height="20" rx="4" fill="#b45309"/>
+<text x="234.8" y="739" text-anchor="middle" class="tg">RC3 (18)</text>
+<text x="146" y="764" class="pn" text-anchor="end">紅</text>
+<polyline points="150,760 200,760" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<rect x="200.0" y="750" width="33.6" height="20" rx="4" fill="#d62828"/>
+<text x="216.8" y="764" text-anchor="middle" class="tg">+5V</text>
+<text x="146" y="789" class="pn" text-anchor="end">棕</text>
+<polyline points="150,785 200,785" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<rect x="200.0" y="775" width="33.6" height="20" rx="4" fill="#222"/>
+<text x="216.8" y="789" text-anchor="middle" class="tg">GND</text>
+<polyline points="350,757 370,757" fill="none" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M350,766 Q360,761 370,766" fill="none" stroke="#222" stroke-width="2.5"/>
+<text x="346" y="755" class="rv" text-anchor="end">+</text>
+<text x="374" y="764" class="rv" text-anchor="start">470µF</text>
+<polyline points="360,735 360,757" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="360,735 360,727" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="351,727 369,727" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round"/>
+<text x="360" y="722" class="pw" text-anchor="middle" style="fill:#d62828">+5V</text>
+<polyline points="360,763 360,785" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="360,785 360,793" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="350,793 370,793" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="354,797 366,797" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="358,801 362,801" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="240" y="820" class="nt" text-anchor="start">電容接在伺服旁的 5V/GND，</text>
+<text x="240" y="837" class="nt" text-anchor="start">防止轉動時 PIC 重開機</text>
+<rect x="1000" y="230" width="480" height="232" rx="10" fill="#fbfaf7" stroke="#d8d3c8"/>
+<text x="1012" y="252" class="pt" text-anchor="start">⑥ LCD1602（I2C 背板，只有 4 腳）</text>
+<rect x="1250" y="270" width="210" height="110" rx="6" fill="#dfe9d5" stroke="#334" stroke-width="1.6"/>
+<rect x="1270" y="300" width="170" height="50" rx="3" fill="#7fb24a" stroke="#4f7a26"/>
+<text x="1355" y="292" class="bt" text-anchor="middle">LCD1602</text>
+<text x="1355" y="330" class="pn" text-anchor="middle" style="fill:#123">16 × 2</text>
+<rect x="1180" y="282" width="70" height="90" rx="4" fill="#2a2f6b" stroke="#334"/>
+<text x="1215" y="384" class="rv" text-anchor="middle">背板 PCF8574</text>
+<text x="1186" y="298" class="pn" style="fill:#fff">GND</text>
+<polyline points="1130,294 1180,294" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1094.4" y="284" width="33.6" height="20" rx="4" fill="#222"/>
+<text x="1111.2" y="298" text-anchor="middle" class="tg">GND</text>
+<text x="1186" y="320" class="pn" style="fill:#fff">VCC</text>
+<polyline points="1130,316 1180,316" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1094.4" y="306" width="33.6" height="20" rx="4" fill="#d62828"/>
+<text x="1111.2" y="320" text-anchor="middle" class="tg">+5V</text>
+<text x="1186" y="342" class="pn" style="fill:#fff">SDA</text>
+<polyline points="1130,338 1180,338" fill="none" stroke="#0a8f8f" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1058.4" y="328" width="69.6" height="20" rx="4" fill="#0a8f8f"/>
+<text x="1093.2" y="342" text-anchor="middle" class="tg">RB2 (35)</text>
+<text x="1186" y="364" class="pn" style="fill:#fff">SCL</text>
+<polyline points="1130,360 1180,360" fill="none" stroke="#0a8f8f" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1058.4" y="350" width="69.6" height="20" rx="4" fill="#0a8f8f"/>
+<text x="1093.2" y="364" text-anchor="middle" class="tg">RB3 (36)</text>
+<text x="1020" y="412" class="lb" text-anchor="start">● 看不到字：轉背板後面藍色可變電阻（對比）</text>
+<text x="1020" y="434" class="lb" text-anchor="start">● 背光跳帽要插著；位址自動找，終端機印 LCD 0x27</text>
+<rect x="1000" y="475" width="480" height="240" rx="10" fill="#fbfaf7" stroke="#d8d3c8"/>
+<text x="1012" y="497" class="pt" text-anchor="start">⑦ 蜂鳴器（有源，低側驅動）、噴水燈</text>
+<polyline points="1080,530 1080,522" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1071,522 1089,522" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round"/>
+<text x="1080" y="517" class="pw" text-anchor="middle" style="fill:#d62828">+5V</text>
+<polyline points="1080,530 1080,540 1400,540" fill="none" stroke="#d62828" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1130" cy="540" r="3.5" fill="#d62828"/>
+<circle cx="1210" cy="540" r="3.5" fill="#d62828"/>
+<circle cx="1400" cy="540" r="3.5" fill="#d62828"/>
+<polyline points="1130,540 1130,555" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="1130" cy="572" r="16" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1130" y="576" class="pn" text-anchor="middle">BZ</text>
+<text x="1108" y="566" class="rv" text-anchor="end">紅</text>
+<text x="1108" y="590" class="rv" text-anchor="end">黑</text>
+<polyline points="1130,588 1130,610" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="1130" cy="610" r="3.5" fill="#222"/>
+<text x="1118" y="614" class="pt" text-anchor="end">A</text>
+<polyline points="1210,540 1210,572" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="1200,590 1220,590 1210,572" fill="#ffe08a" stroke="#222" stroke-width="1.5"/>
+<polyline points="1199,572 1221,572" fill="none" stroke="#222" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="1210,590 1210,610 1130,610" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1230" y="566" class="pn" text-anchor="start">D5LC20</text>
+<text x="1230" y="582" class="rv" text-anchor="start">中腳 → +5V</text>
+<text x="1230" y="598" class="rv" text-anchor="start">左腳 → A</text>
+<text x="1230" y="614" class="rv" text-anchor="start">右腳不接</text>
+<polyline points="1400,540 1400,557" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1390,557 1410,557" fill="none" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M1390,566 Q1400,561 1410,566" fill="none" stroke="#222" stroke-width="2.5"/>
+<text x="1386" y="555" class="rv" text-anchor="end">+</text>
+<text x="1414" y="564" class="rv" text-anchor="start">100µF</text>
+<polyline points="1400,566 1400,578" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1400,578 1400,586" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1390,586 1410,586" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1394,590 1406,590" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1398,594 1402,594" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="1370" y="606" class="nt" text-anchor="start">長腳接 +5V</text>
+<polyline points="1130,610 1130,632" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1100,632 1160,632" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1100,632 1100,640" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1094" y="638" width="12" height="36" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1110" y="660" class="rv" text-anchor="start"></text>
+<polyline points="1100,674 1100,682" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1160,632 1160,640" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1154" y="638" width="12" height="36" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1170" y="660" class="rv" text-anchor="start">220Ω</text>
+<polyline points="1160,674 1160,682" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1100,682 1160,682" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1130,682 1130,700 1080,700" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1080" cy="700" r="3.5" fill="#222"/>
+<polyline points="1080,700 1080,676" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1008.4" y="666" width="69.6" height="20" rx="4" fill="#c2185b"/>
+<text x="1043.2" y="680" text-anchor="middle" class="tg">RB0 (33)</text>
+<rect x="1008.4" y="690" width="69.6" height="20" rx="4" fill="#c2185b"/>
+<text x="1043.2" y="704" text-anchor="middle" class="tg">RB4 (37)</text>
+<text x="1172" y="690" class="rv" text-anchor="start">兩顆並聯</text>
+<text x="1260" y="525" class="nt" text-anchor="start">PIC 拉低＝響</text>
+<rect x="1280.0" y="658" width="69.6" height="20" rx="4" fill="#c2185b"/>
+<text x="1314.8" y="672" text-anchor="middle" class="tg">RB1 (34)</text>
+<polyline points="1355,668 1367,668" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1367" y="662" width="36" height="12" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1385" y="658" class="rv" text-anchor="middle">330Ω</text>
+<polyline points="1403,668 1418,668" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="1418,659 1418,677 1434,668" fill="#4fa3ff" stroke="#222" stroke-width="1.5"/>
+<polyline points="1434,659 1434,677" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1427,657 1433,649" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1433,649 1429,651 1432,654" fill="#222"/>
+<polyline points="1434,657 1440,649" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1440,649 1436,651 1439,654" fill="#222"/>
+<polyline points="1434,668 1458,668" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1458,668 1458,676" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1448,676 1468,676" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1452,680 1464,680" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1456,684 1460,684" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="1280" y="700" class="nt" text-anchor="start">噴水 LED（有火亮，火滅再亮 3 秒）</text>
+<rect x="1000" y="728" width="480" height="190" rx="10" fill="#fbfaf7" stroke="#d8d3c8"/>
+<text x="1012" y="750" class="pt" text-anchor="start">⑧ 紅藍警示燈、大燈</text>
+<rect x="1020.0" y="770" width="69.6" height="20" rx="4" fill="#c2185b"/>
+<text x="1054.8" y="784" text-anchor="middle" class="tg">RD7 (30)</text>
+<polyline points="1100,780 1140,780" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1140" y="774" width="36" height="12" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1158" y="770" class="rv" text-anchor="middle">470Ω</text>
+<polyline points="1176,780 1240,780" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="1250,771 1250,789 1266,780" fill="#ff4d4d" stroke="#222" stroke-width="1.5"/>
+<polyline points="1266,771 1266,789" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1259,769 1265,761" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1265,761 1261,763 1264,766" fill="#222"/>
+<polyline points="1266,769 1272,761" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1272,761 1268,763 1271,766" fill="#222"/>
+<polyline points="1266,780 1300,780" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1340" y="784" class="rv" text-anchor="start">紅 1</text>
+<rect x="1020.0" y="794" width="69.6" height="20" rx="4" fill="#c2185b"/>
+<text x="1054.8" y="808" text-anchor="middle" class="tg">RD6 (29)</text>
+<polyline points="1100,804 1140,804" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1140" y="798" width="36" height="12" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1158" y="794" class="rv" text-anchor="middle"></text>
+<polyline points="1176,804 1240,804" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="1250,795 1250,813 1266,804" fill="#ff4d4d" stroke="#222" stroke-width="1.5"/>
+<polyline points="1266,795 1266,813" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1259,793 1265,785" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1265,785 1261,787 1264,790" fill="#222"/>
+<polyline points="1266,793 1272,785" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1272,785 1268,787 1271,790" fill="#222"/>
+<polyline points="1266,804 1300,804" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1340" y="808" class="rv" text-anchor="start">紅 2</text>
+<rect x="1020.0" y="818" width="69.6" height="20" rx="4" fill="#c2185b"/>
+<text x="1054.8" y="832" text-anchor="middle" class="tg">RD5 (28)</text>
+<polyline points="1100,828 1140,828" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1140" y="822" width="36" height="12" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1158" y="818" class="rv" text-anchor="middle"></text>
+<polyline points="1176,828 1240,828" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="1250,819 1250,837 1266,828" fill="#4d7dff" stroke="#222" stroke-width="1.5"/>
+<polyline points="1266,819 1266,837" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1259,817 1265,809" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1265,809 1261,811 1264,814" fill="#222"/>
+<polyline points="1266,817 1272,809" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1272,809 1268,811 1271,814" fill="#222"/>
+<polyline points="1266,828 1300,828" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1340" y="832" class="rv" text-anchor="start">藍 1</text>
+<rect x="1020.0" y="842" width="69.6" height="20" rx="4" fill="#c2185b"/>
+<text x="1054.8" y="856" text-anchor="middle" class="tg">RD4 (27)</text>
+<polyline points="1100,852 1140,852" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1140" y="846" width="36" height="12" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1158" y="842" class="rv" text-anchor="middle"></text>
+<polyline points="1176,852 1240,852" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="1250,843 1250,861 1266,852" fill="#4d7dff" stroke="#222" stroke-width="1.5"/>
+<polyline points="1266,843 1266,861" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1259,841 1265,833" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1265,833 1261,835 1264,838" fill="#222"/>
+<polyline points="1266,841 1272,833" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1272,833 1268,835 1271,838" fill="#222"/>
+<polyline points="1266,852 1300,852" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1340" y="856" class="rv" text-anchor="start">藍 2</text>
+<polyline points="1300,780 1300,852" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1300,852 1300,860" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1290,860 1310,860" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1294,864 1306,864" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1298,868 1302,868" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1020.0" y="888" width="69.6" height="20" rx="4" fill="#c2185b"/>
+<text x="1054.8" y="902" text-anchor="middle" class="tg">RD3 (22)</text>
+<polyline points="1100,898 1120,898" fill="none" stroke="#c2185b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1120" cy="898" r="3.5" fill="#222"/>
+<polyline points="1120,898 1120,880 1140,880" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1120,898 1140,898" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1140" y="874" width="36" height="12" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1158" y="870" class="rv" text-anchor="middle">330Ω</text>
+<polyline points="1176,880 1240,880" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="1250,871 1250,889 1266,880" fill="#fffbe0" stroke="#222" stroke-width="1.5"/>
+<polyline points="1266,871 1266,889" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1259,869 1265,861" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1265,861 1261,863 1264,866" fill="#222"/>
+<polyline points="1266,869 1272,861" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1272,861 1268,863 1271,866" fill="#222"/>
+<polyline points="1266,880 1300,880" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1140" y="892" width="36" height="12" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="1158" y="888" class="rv" text-anchor="middle"></text>
+<polyline points="1176,898 1240,898" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="1250,889 1250,907 1266,898" fill="#fffbe0" stroke="#222" stroke-width="1.5"/>
+<polyline points="1266,889 1266,907" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1259,887 1265,879" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1265,879 1261,881 1264,884" fill="#222"/>
+<polyline points="1266,887 1272,879" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1272,879 1268,881 1271,884" fill="#222"/>
+<polyline points="1266,898 1300,898" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1300,880 1300,898" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1300,898 1300,906" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1290,906 1310,906" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1294,910 1306,910" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1298,914 1302,914" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="1340" y="893" class="rv" text-anchor="start">大燈 ×2（R3 開關）</text>
+<text x="1250" y="750" class="nt" text-anchor="start">每顆 LED 各串一顆電阻</text>
+<rect x="20" y="935" width="1460" height="360" rx="10" fill="#fbfaf7" stroke="#d8d3c8"/>
+<text x="32" y="957" class="pt" text-anchor="start">⑨ ESP32（藍牙收手把）＋ 電位轉換模組 ＋ RC522 NFC</text>
+<rect x="620" y="975" width="230" height="290" rx="8" fill="#20252c"/>
+<text x="735" y="1005" class="bt" text-anchor="middle" style="fill:#fff">ESP32 DevKit</text>
+<text x="735" y="1025" class="rv" text-anchor="middle" style="fill:#c9ced6">（USB 可同時插電腦看訊息）</text>
+<polyline points="580,1055 620,1055" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+<text x="628" y="1059" class="pn" text-anchor="start" style="fill:#fff">5V / VIN</text>
+<rect x="429.0" y="1045" width="149.0" height="20" rx="4" fill="#9aa0a6"/>
+<text x="503.5" y="1059" text-anchor="middle" class="tg">不接（ESP32 插 USB）</text>
+<polyline points="580,1095 620,1095" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="628" y="1099" class="pn" text-anchor="start" style="fill:#fff">GND</text>
+<rect x="544.4" y="1085" width="33.6" height="20" rx="4" fill="#222"/>
+<text x="561.2" y="1099" text-anchor="middle" class="tg">GND</text>
+<polyline points="580,1155 620,1155" fill="none" stroke="#2b9348" stroke-width="2" stroke-linejoin="round"/>
+<text x="628" y="1159" class="pn" text-anchor="start" style="fill:#fff">GPIO17 (TX2)</text>
+<polyline points="580,1215 620,1215" fill="none" stroke="#2b9348" stroke-width="2" stroke-linejoin="round"/>
+<text x="628" y="1219" class="pn" text-anchor="start" style="fill:#fff">GPIO16 (RX2)</text>
+<rect x="122.8" y="1145" width="127.2" height="20" rx="4" fill="#2b9348"/>
+<text x="186.4" y="1159" text-anchor="middle" class="tg">RC7 (26)  PIC RX</text>
+<polyline points="250,1155 320,1155" fill="none" stroke="#2b9348" stroke-width="2" stroke-linejoin="round"/>
+<rect x="320" y="1118" width="150" height="72" rx="6" fill="#fff3d6" stroke="#334" stroke-width="1.6"/>
+<text x="395" y="1136" class="pn" text-anchor="middle">電位轉換模組</text>
+<text x="326" y="1159" class="pn" text-anchor="start">RXI</text>
+<text x="464" y="1159" class="pn" text-anchor="end">RXO</text>
+<text x="330" y="1180" class="rv" text-anchor="start">HV 側</text>
+<text x="460" y="1180" class="rv" text-anchor="end">LV 側</text>
+<polyline points="470,1155 580,1155" fill="none" stroke="#2b9348" stroke-width="2" stroke-linejoin="round"/>
+<text x="40" y="1092" class="lb" text-anchor="start">電位轉換：HV→+5V、LV→ESP32 3V3、兩側 GND 都接</text>
+<rect x="172.8" y="1205" width="127.2" height="20" rx="4" fill="#2b9348"/>
+<text x="236.4" y="1219" text-anchor="middle" class="tg">RC6 (25)  PIC TX</text>
+<polyline points="300,1215 352,1215" fill="none" stroke="#2b9348" stroke-width="2" stroke-linejoin="round"/>
+<rect x="352" y="1209" width="36" height="12" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="370" y="1205" class="rv" text-anchor="middle">1kΩ</text>
+<polyline points="388,1215 500,1215" fill="none" stroke="#2b9348" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="500" cy="1215" r="3.5" fill="#222"/>
+<polyline points="500,1215 580,1215" fill="none" stroke="#2b9348" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="500,1215 500,1227" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="494" y="1227" width="12" height="36" fill="#fff" stroke="#222" stroke-width="1.6"/>
+<text x="490" y="1249" class="rv" text-anchor="end">2kΩ</text>
+<polyline points="500,1263 500,1267" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="500,1267 500,1275" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="490,1275 510,1275" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="494,1279 506,1279" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="498,1283 502,1283" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="40" y="1250" class="nt" text-anchor="start">1k / 2k 分壓：PIC 的 5V 降成 3.3V，保護 ESP32</text>
+<rect x="1195" y="975" width="150" height="290" rx="8" fill="#1f5fae"/>
+<text x="1270" y="1005" class="bt" text-anchor="middle" style="fill:#fff">RC522</text>
+<text x="1270" y="1025" class="rv" text-anchor="middle" style="fill:#dbe8ff">NFC 讀卡</text>
+<text x="1203" y="1054" class="pn" style="fill:#fff">SDA</text>
+<polyline points="850,1050 1195,1050" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<text x="842" y="1054" class="pn" style="fill:#fff" text-anchor="end">GPIO5</text>
+<text x="1203" y="1081" class="pn" style="fill:#fff">SCK</text>
+<polyline points="850,1077 1195,1077" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<text x="842" y="1081" class="pn" style="fill:#fff" text-anchor="end">GPIO18</text>
+<text x="1203" y="1108" class="pn" style="fill:#fff">MOSI</text>
+<polyline points="850,1104 1195,1104" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<text x="842" y="1108" class="pn" style="fill:#fff" text-anchor="end">GPIO23</text>
+<text x="1203" y="1135" class="pn" style="fill:#fff">MISO</text>
+<polyline points="850,1131 1195,1131" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<text x="842" y="1135" class="pn" style="fill:#fff" text-anchor="end">GPIO19</text>
+<text x="1203" y="1162" class="pn" style="fill:#fff">IRQ</text>
+<text x="1187" y="1162" class="pnx" text-anchor="end">不接</text>
+<text x="1203" y="1189" class="pn" style="fill:#fff">GND</text>
+<polyline points="1150,1185 1195,1185" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1116.4" y="1175" width="33.6" height="20" rx="4" fill="#222"/>
+<text x="1133.2" y="1189" text-anchor="middle" class="tg">GND</text>
+<text x="1203" y="1216" class="pn" style="fill:#fff">RST</text>
+<polyline points="850,1212 1195,1212" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<text x="842" y="1216" class="pn" style="fill:#fff" text-anchor="end">GPIO4</text>
+<text x="1203" y="1243" class="pn" style="fill:#fff">3.3V</text>
+<polyline points="850,1239 1195,1239" fill="none" stroke="#e07a00" stroke-width="3" stroke-linejoin="round"/>
+<text x="842" y="1243" class="pn" text-anchor="end" style="fill:#fff">3V3</text>
+<rect x="1350" y="1050" width="115" height="120" rx="6" fill="#fff4f4" stroke="#e5a0a0"/>
+<text x="1407" y="1070" class="nt" text-anchor="middle">RC522 只能</text>
+<text x="1407" y="1087" class="nt" text-anchor="middle">接 3.3V</text>
+<text x="1407" y="1104" class="nt" text-anchor="middle">接 5V 會燒掉</text>
+<text x="1407" y="1121" class="nt" text-anchor="middle"></text>
+<text x="1407" y="1138" class="nt" text-anchor="middle">排針焊好後</text>
+<text x="1407" y="1155" class="nt" text-anchor="middle">程式改 NFC 1</text>
+<text x="40" y="1015" class="lb" text-anchor="start"></text>
+<text x="40" y="990" class="lb" text-anchor="start">● 所有 GND 接在一起：TTL 線、PIC、ESP32、所有模組</text>
+<text x="40" y="1012" class="lb" text-anchor="start">● 紅色 +5V（TTL）：PIC、LED、蜂鳴器、火焰、LCD、超音波</text>
+<text x="40" y="1034" class="lb" text-anchor="start">● 橘色 3.3V（ESP32 3V3 腳）：電位轉換 LV、RC522</text>
+<text x="40" y="1056" class="lb" text-anchor="start">● 同名標籤代表接在一起（例如「RB2 (35)」就是 PIC 第 35 腳）</text>
+<rect x="1391.6" y="28" width="78.4" height="22" rx="11" fill="#2b9348"/>
+<text x="1430.8" y="43" text-anchor="middle" class="tg">✓ 已測通過</text>
+<rect x="353.6" y="238" width="78.4" height="22" rx="11" fill="#2b9348"/>
+<text x="392.8" y="253" text-anchor="middle" class="tg">✓ 已測通過</text>
+<rect x="229.4" y="433" width="202.6" height="22" rx="11" fill="#e07a00"/>
+<text x="330.7" y="448" text-anchor="middle" class="tg">上拉已測・模組待測（第 7 步）</text>
+<rect x="274.2" y="553" width="157.8" height="22" rx="11" fill="#e07a00"/>
+<text x="353.1" y="568" text-anchor="middle" class="tg">已接・待測（第 12 步）</text>
+<rect x="20" y="680" width="420" height="165" rx="10" fill="#fff" opacity="0.6"/>
+<rect x="291.6" y="688" width="140.4" height="22" rx="11" fill="#8a8f98"/>
+<text x="361.8" y="703" text-anchor="middle" class="tg">等電池＋LM2596 再接</text>
+<rect x="1314.2" y="238" width="157.8" height="22" rx="11" fill="#e07a00"/>
+<text x="1393.1" y="253" text-anchor="middle" class="tg">已接・待測（第 11 步）</text>
+<rect x="1330" y="483" width="142" height="22" rx="11" fill="#e07a00"/>
+<text x="1401.0" y="498" text-anchor="middle" class="tg">保護零件已接・待驗證</text>
+<rect x="1393.6" y="736" width="78.4" height="22" rx="11" fill="#2b9348"/>
+<text x="1432.8" y="751" text-anchor="middle" class="tg">✓ 已測通過</text>
+<rect x="1028.4" y="943" width="121.6" height="22" rx="11" fill="#2b9348"/>
+<text x="1089.2" y="958" text-anchor="middle" class="tg">✓ ESP32 已測通過</text>
+<rect x="1180" y="965" width="295" height="320" rx="10" fill="#fff" opacity="0.6"/>
+<rect x="1273.8" y="943" width="198.2" height="22" rx="11" fill="#8a8f98"/>
+<text x="1372.9" y="958" text-anchor="middle" class="tg">RC522 排針未焊（程式已關閉）</text>
+</svg></div>
+<div class="notes"><div class="card" style="border-left:5px solid #2b9348"><h2>已測通過</h2><ul>
+<li>USB-TTL 供電、PIC、PICkit 燒錄</li>
+<li>ESP32 ⇄ PIC 雙向通訊（終端機 <code>PIC:</code> 行、<code>bad=0</code>）</li>
+<li>紅藍警示燈 ×4、大燈 ×2（R3）、噴水 LED（有火亮，火滅再亮 3 秒）</li>
+<li>有源蜂鳴器：R1 / L1 換檔嗶聲、△ 警笛</li></ul></div>
+<div class="card" style="border-left:5px solid #e07a00"><h2>已接、還要測</h2><ul>
+<li>蜂鳴器保護（D5LC20 + 220Ω∥220Ω + 100µF）：△ 連按 5 次，滑鼠不卡、ESP32 不斷線</li>
+<li>火焰模組 AO（第 7 步）、LCD1602（第 11 步）、超音波（第 12 步）</li>
+<li>RC522：排針焊好後把 <code>NFC_ENABLE</code> 改 1 再燒 ESP32</li></ul></div>
+<div class="card warn"><h2>今天踩過的雷（通電前檢查）</h2><ol>
+<li>第 3 腳<b>不能直接接 5V</b>，要經過 9.1kΩ；直接接時一碰 GND 就短路，電腦 USB 斷電</li>
+<li>電源電容用 10~100µF；<b>1000µF</b> 插電瞬間會讓 USB 斷電（滑鼠卡住）</li>
+<li>D5LC20 <b>中腳接 +5V</b>、左腳接蜂鳴器黑線、右腳不接；接反會短路</li>
+<li>TTL 紅線或任何零件<b>發燙</b>＝短路，馬上拔 TTL 線</li>
+<li>ESP32 的 5V/VIN 不接；PICkit 只在燒錄時插</li>
+<li>功能時好時壞：先把附近的線重新壓緊（麵包板接觸不良）</li></ol></div>
+<div class="card"><h2>之後零件到了再加</h2><ul>
+<li>電池盒 8×AA → LM2596 調到 5V（第 9、10 步），之後取代 TTL 供電</li>
+<li>SG90（RC3 / 18 腳）：等 LM2596 供電再接，旁邊並 470µF</li>
+<li>DRV8833 + 馬達：RC1、RC2、RD0、RD1、RD2（圖上灰色「馬達（之後）」）</li></ul></div>
+</div></div></body></html>
