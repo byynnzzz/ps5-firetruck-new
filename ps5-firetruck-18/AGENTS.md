@@ -1,6 +1,6 @@
 # AGENTS.md — 微算機期末專題 第 18 組「PS5 履帶消防車」
 
-> 給組員和 Codex 的交接說明。最後更新：2026-12-14（測試流程第 0～6 步通過）。
+> 給組員和 Codex 的交接說明。最後更新 2026-12-16，履帶試車版。
 > 回覆、程式註解一律用**繁體中文**。
 
 ## 1. 專題概要
@@ -31,16 +31,23 @@ PS5 手把 ─藍牙─▶ ESP32（Bluepad32，純 ESP-IDF）─UART 19200─▶
 | `esp32/main_CMakeLists.txt` | 取代 Bluepad32 範例的 `main/CMakeLists.txt` |
 | `esp32/sdkconfig_firetruck.txt` | 追加到 `sdkconfig.defaults` 的設定 |
 | `esp32/setup_esp32.bat` | Windows 一鍵：找 ESP-IDF → clone Bluepad32 → 套 patch → 放程式 → build/flash/monitor |
-| `docs/wiring.html` | 電路圖（瀏覽器打開） |
+| `docs/power/` | [整車供電與細部圖](README.md#供電圖)，SG90 分線待驗證 |
+| `docs/wiring.html` | 早期 USB 測試圖（僅供參考） |
 | `tools/mock_pic/`, `tools/mock_esp/` | 沒有硬體時用 gcc 做語法檢查的假標頭檔 |
 
 線上文件（作者分享後才看得到）：
 - 電路圖：https://claude.ai/artifact/XoNzgKRQPGTKFkTXB37D2R
 - 元件逐一測試流程（含結果紀錄表）：https://claude.ai/artifact/NQtoMHCrTM8ryDUD7DCTRj
 
-## 3. 2026-12-15 倒車雷達
+## 3. 2026-12-16 履帶試車
 
-此版已啟用 NFC（f2 bit5 表示刷卡），刷卡長震與警笛各自優先。HY-SRF05 的 OUT 留空。手動倒車或回放後退時，rad=0 靜音、1 慢、2 中、3 快、4 長鳴。門檻依序為 50、30、15、5 cm（含）。stop=1 時兩側輸出歸零。持續後拉時，近距離停車需回到有效距離至少 8 cm 才解除。d=0 無回應時禁止倒車，d=999 代表超出範圍。USE_MOTOR 仍為 0。
+- 目前 PIC 使用已燒錄驗證的一檔起步修正版。解鎖後先將左搖桿回中，看到 `arm=1` 再試車。R1 升檔，L1 降檔。三檔前進及後退都已在架空狀態測通。方向鍵錄製及回放暫停，UART 持續回報。
+- 火焰感測已能啟動實體水泵。3 V 降壓板並聯供給水泵控制電路及 DRV8833，5 V 降壓板供給 PIC、ESP32 開發板與 SG90。所有 GND 相通，兩路 OUT+ 分開。
+- 電池供電時手把曾斷線，拔除 SG90 後恢復。分線及 470 µF 電容仍待測試，見 [SG90 接線](docs/power/sg90.png)。
+
+### 倒車雷達（2026-12-15）
+
+此版已啟用 NFC（f2 bit5 表示刷卡），刷卡長震與警笛各自優先。HY-SRF05 的 OUT 留空。手動倒車時，rad=0 靜音、1 慢、2 中、3 快、4 長鳴。門檻依序為 50、30、15、5 cm（含）。stop=1 時兩側輸出歸零。持續後拉時，近距離停車需回到有效距離至少 8 cm 才解除。d=0 無回應時禁止倒車，d=999 代表超出範圍。
 
 ### 先前測試紀錄（2026-12-14）
 
@@ -67,13 +74,13 @@ PS5 手把 ─藍牙─▶ ESP32（Bluepad32，純 ESP-IDF）─UART 19200─▶
 4. **LED 不亮先查短腳有沒有真的接到 GND**（麵包板接觸不良、GND 排中間斷開）。用探針一碰就會亮＝接觸不良。
 5. 任何零件或 TTL 紅線**發燙＝短路**，立刻拔 TTL 線，一條一條接回找原因。
 6. 用 LED 測 12V 電池盒：電阻要**串在電池和 LED 中間**、≥1kΩ（建議 9.1kΩ），插在麵包板上再接電池，不要用手拿著碰。
-7. ESP32 的 VIN 不接；PICkit 只在燒錄時插。
+7. ESP32 用 USB 時拔掉 VIN。改用外部 5 V 供電前拔除 USB 及 TTL 供電線。PICkit 只在燒錄時插。
 
 ### 零件替代（已決定）
 - 1N5819 → 用手上的 **20V 5A 蕭特基**（或 1N4007）。1N4106 是 12V 稽納，只適合小水泵的保護二極體。
 - S8050 → **2N2219A**（TO-39 金屬殼，凸片旁是 E，順時針 B、C，外殼＝C）。
 - Sharp GP2Y0A21 → 改用 FC-51 紅外避障或第二顆 HC-SR04（程式還沒寫）。
-- 水泵 → 5V 微型潛水泵；矽膠管 → 水族打氣管。
+- 現有水泵已在 3 V 支路出水，銘牌規格未確認。
 
 ## 4. 編譯與燒錄
 
@@ -104,7 +111,7 @@ PIC 缺口朝上：左排 1→20 由上往下，右排 21→40 由下往上。
 | 7 | RA5/AN4 | 光敏 GL5528 + 10k（目前不用，`USE_LDR 0`，大燈用 R3） |
 | 11、32 | VDD | +5V，各與 12、31 之間並 0.1µF 或電解電容 |
 | 12、31 | VSS | GND |
-| 16、17、19、20、21 | RC1、RC2、RD0、RD1、RD2 | DRV8833 馬達（之後，`USE_MOTOR`） |
+| 16、17、19、20、21 | RC1、RC2、RD0、RD1、RD2 | DRV8833 依序為 IN3、IN1、IN2、休眠控制、IN4。第 20 腳為韌體的 SLP 訊號，試車板的 EEP 依實際接法確認 |
 | 18 | RC3 | SG90 訊號（Timer1 軟體 PWM） |
 | 22 | RD3 | 大燈 ×2（各串 330Ω） |
 | 23 | RC4 | 超音波 Trig |
@@ -113,7 +120,7 @@ PIC 缺口朝上：左排 1→20 由上往下，右排 21→40 由下往上。
 | 26 | RC7/RX | ← 電位轉換模組 RXI（HV 側）；模組 RXO（LV 側）← ESP32 GPIO17。模組 HV=5V、LV=ESP32 3V3、GND 都接 |
 | 27–30 | RD4–RD7 | 警示燈 4、3、2、1（各串 470Ω~1kΩ；按鍵 → ○=30、×=29、←=28、→=27） |
 | 33、37 | RB0、RB4 | 有源蜂鳴器「−」經 A 排直接接兩腳（「+」接 +5V）；D5LC20 中腳 +5V、左腳 A 排；旁並 100µF |
-| 34 | RB1 | 噴水指示 LED（之後換水泵＋電晶體） |
+| 34 | RB1 | 經 220 Ω 接 2N2219 的 B，9.1 kΩ 下拉。水泵紅線接 3 V，黑線接 C，E 共地。D5LC20U 並接水泵，見[圖](docs/power/pump.png) |
 | 35、36 | RB2、RB3 | LCD1602 I2C 背板 SDA、SCL（軟體 I2C） |
 | 39、40 | RB6、RB7 | PICkit PGC、PGD |
 
@@ -128,16 +135,18 @@ ESP32 → PIC，每 20 ms 一包 7 bytes（19200 8N1）：
 0xAA, x, y, rx, f1, f2, chk(= x^y^rx^f1^f2)
 x,y,rx: int8 -100..100（左搖桿 X、Y 往前為正，右搖桿 X）
 f1: bit0 已連線, bit1 ○, bit2 ←, bit3 →, bit4 ×, bit5 △, bit6 L1, bit7 R1
-f2: bit0 □, bit1 ↑, bit2 ↓, bit3 R3, bit4 已解鎖
+f2: bit0 □, bit1 ↑, bit2 ↓, bit3 R3, bit4 已解鎖, bit5 有效刷卡事件（持續 250 ms）
 ```
-PIC 端：連續兩包完全相同才更新輸入；超過 500 ms 沒有合法封包＝斷線（4 顆警示燈慢閃）。
+PIC 端：按鍵與搖桿分開確認連續兩包，左搖桿回中立即採用；超過 500 ms 沒有合法封包＝斷線（4 顆警示燈慢閃）。
 
-PIC → ESP32（文字行）：`!R ms` 震動（可選第二參數強度 1～255，預設 192）、`!L r g b` 燈條、每 0.5 秒 `S ul= md= sr= g= l= r= fl= fi= ag= bat= ldr= hl= rc= rn= t= bad= d= rad= stop=`。ESP32 每 2 秒把 `S` 行印成 `PIC: ...`；其他行（如 `LCD 0x27`）直接印出。`d=` 為超音波公分（0 = 模組沒回應，999 = 超出範圍）。
+PIC → ESP32（文字行）：`!R ms` 震動（可選第二參數強度 1～255，預設 192）、`!L r g b` 燈條、每 0.5 秒 `S ul= pad= bz= md= sr= g= l= r= fl= fi= ag= hl= rc= rn= t= bad= d= rad= arm= stop=`。ESP32 每 2 秒把 `S` 行印成 `PIC: ...`；其他行（如 `LCD 0x27`）直接印出。`d=` 為超音波公分（0 = 模組沒回應，999 = 超出範圍）。
+
+`ul` 表示解鎖，`pad` 表示手把連線，`bz` 為蜂鳴器啟動計數，`arm` 表示已通過回中檢查，`stop` 表示倒車被阻擋。
 
 ## 7. 程式重點
 
 ### PIC `ps5_lab.X/main.c`
-- 開頭的功能開關：`USE_MOTOR 0`、`USE_FLAME 1`、`USE_BATT 0`、`USE_LDR 0`（R3 手動開大燈）、`USE_LCD 1`、`USE_SONAR 1`、`BUZZER_ACTIVE 1`、`BUZZER_LOWSIDE 1`。**沒接的感測器要設 0**，浮接的類比腳會亂觸發。
+- 開頭的功能開關：`USE_MOTOR 1`、`USE_FLAME 1`、`USE_BATT 0`、`USE_LDR 0`（R3 手動開大燈）、`USE_LCD 1`、`USE_SONAR 1`、`BUZZER_ACTIVE 1`、`BUZZER_LOWSIDE 1`。**沒接的感測器要設 0**，浮接的類比腳會亂觸發。
 - 中斷：Timer0 = 1 ms tick（每格 4 µs，`us_now()` 用它量超音波）、Timer1 = 伺服脈衝、Timer3 = 蜂鳴器、UART RX = 組封包。
 - main loop 非阻塞（`(uint16_t)(now - t_x) >= 週期`）。目前最長的阻塞：超音波每 0.1 秒最多約 30 ms、LCD 每 250 ms 約 20 ms。
 - ISR 共用的多 byte 變數讀之前關 GIE。
@@ -151,21 +160,17 @@ PIC → ESP32（文字行）：`!R ms` 震動（可選第二參數強度 1～255
 
 ### 沒有硬體時的檢查
 ```
-gcc -std=c99 -Wall -Wextra -Wno-unknown-pragmas -fsyntax-only -Itools/mock_pic ps5_lab.X/main.c
+gcc -std=c99 -ffreestanding -Wall -Wextra -Wno-unknown-pragmas -fsyntax-only -Itools/mock_pic ps5_lab.X/main.c
 gcc -std=gnu17 -Wall -Wextra -Werror -Wno-unused-parameter -Wno-sign-compare -fsyntax-only -Itools/mock_esp esp32/my_platform.c
 ```
 真正的編譯以 MPLAB/XC8 和 `idf.py build` 為準。
 
 ## 8. TODO
-1. 第 7 步：接火焰模組（拔 9.1kΩ），記錄沒火／有火的 `fl=`，必要時調 `FLAME_TH`。
-2. 第 9–10 步：電池盒確認 ~12V；用電表把 LM2596 調到 5.0V 再改電池供電、`USE_BATT 1`。電池盒沒開關 → 加船型開關串在紅線。
-3. 第 11–12 步：LCD（終端機應印 `LCD 0x27`）、超音波（`d=` 目前亂跳，檢查接線）。
-4. 第 8 步：RC522 焊排針 → `NFC_ENABLE 1`。
-5. 第 13 步：SG90（LM2596 供電，旁並 470µF）。
-6. 若之後 USB/電池供電仍被蜂鳴器干擾：改用 2N2219A 推蜂鳴器（基極 1kΩ），改用後 `BUZZER_LOWSIDE 0`。
-7. 馬達到貨 → `USE_MOTOR 1`，調 `Y_INVERT`、`TURN_INVERT`、`MIN_PCT`。
-8. 倒車雷達實車測試、前方避障感測器程式。
-9. 設計報告（Claude Docs）還寫著舊的 4-bit LCD 接法，要更新。
+1. 比較拔除 SG90、獨立拉線、再加電容三種狀態。記錄 5 V、3V3、手把斷線與 ESP32 重啟訊息。重測刷卡、雲台及水泵同時工作時的穩定性。
+2. 實車低速確認倒車雷達的距離和停車門檻，檢查偶發跳值。前方避障感測器尚待實作。
+3. 記錄火焰模組的 `fl=` 範圍，按實測調整門檻。確認 LCD 的 I2C 位址並更新設計報告。
+4. 電池監測分壓線路確認後才開啟 `USE_BATT`。評估電池總開關與蜂鳴器電晶體驅動。
+5. 完成實車測試後再評估恢復 EEPROM 錄製與回放。
 
 ## 9. 給 Codex 的規則
 - 繁體中文回覆與註解；不要用 Arduino API。

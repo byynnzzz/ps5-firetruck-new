@@ -53,7 +53,7 @@
 #define _XTAL_FREQ 4000000UL
 
 /* ================= 功能開關（接上零件再改成 1） ================= */
-#define USE_MOTOR        0         // 車體＋DRV8833 裝好後改成 1
+#define USE_MOTOR        1         // 車體＋DRV8833 裝好後改成 1
 #define USE_FLAME        1         // 火焰感測已接 = 1（沒接時腳位浮接會誤判）
 #define USE_BATT         0         // 電池分壓已接 = 1（還沒接先 0，不然會亂報低電量）
 #define USE_LDR          0         // 光敏電阻已接 = 1；0 = 大燈改用 R3 手動開關
@@ -154,6 +154,7 @@ static volatile uint8_t  rx_f1, rx_f2, rx_new;
 static volatile uint16_t rx_watchdog_ms, rx_bad, rx_good;
 static volatile uint16_t servo_us = SERVO_CENTER_US;
 static volatile uint16_t tone_half_us;
+static volatile uint8_t buz_starts; /* 計算蜂鳴器由靜音變為鳴叫的次數 */
 static uint16_t nfc_beep_ms;      /* 僅中斷使用，每毫秒倒數。 */
 static volatile uint8_t nfc_beep_count;
 
@@ -180,7 +181,10 @@ void __interrupt() isr(void)
     }
 
     if (PIR2bits.TMR3IF) {                       /* Timer3：蜂鳴器方波 */
+        static uint8_t prev_sound;
         uint16_t t = nfc_beep_ms ? 500 : tone_half_us;
+        if (t && !prev_sound) buz_starts++;
+        prev_sound = (t != 0);
         PIR2bits.TMR3IF = 0;
         if (t) {
 #if BUZZER_ACTIVE
@@ -618,13 +622,36 @@ static void side_out(uint8_t right, uint8_t dir, uint16_t duty, uint8_t brake)
 #endif
 }
 
-static void motor_set(uint8_t right, int16_t v, uint8_t max_pct)
+/* 架空試車：一檔正轉的起步補償。馬達各自計時，停止、反轉立即取消。 */
+#define FIRST_START_MS 150u
+static void motor_set(uint8_t right, int16_t v, uint8_t max_pct, uint16_t now)
 {
+    static uint16_t start_time[2];
+    static uint8_t started[2], assist[2];
     uint16_t pct, d;
-    if (v == 0) { side_out(right, 1, 0, 1); return; }
+    if (v <= 0) { started[right] = 0; assist[right] = 0; }
+    if (v == 0) { side_out(right, 0, 0, 0); return; }
     pct = (uint16_t)iabs(v);
     if (pct > 100) pct = 100;
-    pct = MIN_PCT + pct * (uint16_t)(max_pct - MIN_PCT) / 100;
+    if (v > 0) {
+        if (!started[right]) {
+            started[right] = 1;
+            start_time[right] = now;
+            assist[right] = (max_pct == 30);
+        }
+        if (max_pct != 30 || (uint16_t)(now - start_time[right]) >= FIRST_START_MS)
+            assist[right] = 0;
+        if (max_pct == 30) {
+            /* 正常 30~45% 。起步依搖桿比例補償，達半行程時最多 50%。 */
+            if (assist[right]) pct = 40u + (pct < 50u ? pct / 5u : 10u);
+            else pct = 30u + pct * 15u / 100u;
+        } else {
+            const uint16_t cap = (max_pct == 35) ? 50u : 60u;
+            pct = 30u + pct * (cap - 30u) / 100u;
+        }
+    } else {
+        pct = MIN_PCT + pct * (uint16_t)(max_pct - MIN_PCT) / 100;
+    }
     d = (uint16_t)((uint32_t)pct * PWM_FULL / 100);
     if (v > 0) side_out(right, 0, d, 0);
     else       side_out(right, 1, PWM_FULL - d, 0);
@@ -633,7 +660,7 @@ static void motor_set(uint8_t right, int16_t v, uint8_t max_pct)
 /* ================= 主程式 ================= */
 void main(void)
 {
-    static const uint8_t gear_max[3] = { 40, 70, 100 };
+    static const uint8_t gear_max[3] = { 30, 35, 40 };
     static char line[17];
     int8_t   x = 0, y = 0, rx = 0;
     uint8_t  f1 = 0, f2 = 0, p1 = 0, p2 = 0, pr1, pr2, linked, unlocked, ctrl;
@@ -648,6 +675,7 @@ void main(void)
     int8_t   l_sign = 0, r_sign = 0;
     uint16_t now, a, best_val = 1023;
     uint16_t t_blink = 0, t_status = 0, t_lcd = 0, t_brake_l = 0, t_brake_r = 0;
+    uint8_t bench_ready = 0; /* 試車版：解鎖後搖桿先回中 */
     uint8_t radar = 0, radar_tone = 0, reverse_blocked = 0;
     uint16_t t_sonar = 0, dist_cm = 0;
     uint16_t t_adc = 0, t_batt = 0, t_spray = 0, t_beep = 0, t_servo = 0;
@@ -655,8 +683,8 @@ void main(void)
     uint16_t a_flame = 1023, batt_mv = 12000, a_ldr = 512, temp_c = 0;
 
     init();
-    side_out(0, 1, 0, 1);
-    side_out(1, 1, 0, 1);
+    side_out(0, 0, 0, 0);
+    side_out(1, 0, 0, 0);
     servo_set_deg(90);
 #if USE_LCD
     lcd_init();
@@ -718,13 +746,17 @@ void main(void)
             nx = rx_x; ny = rx_y; nrx = rx_rx; nf1 = rx_f1; nf2 = rx_f2; rx_new = 0;
             INTCONbits.GIE = 1;
             /* 按鍵與搖桿分別確認兩包，推動搖桿時仍能辨識三角鍵。 */
-            if (nx == q_x && ny == q_y && nrx == q_rx) { x = nx; y = ny; rx = nrx; }
+            if (!(nf1 & F_CONNECTED) || !(nf2 & F2_UNLOCK)) bench_ready = 0;
+            else if (nx == 0 && ny == 0 && q_x == 0 && q_y == 0) bench_ready = 1;
+            if (nx == q_x && ny == q_y) { x = nx; y = ny; }
+            if (nx == 0 && ny == 0) { x = 0; y = 0; }
+            if (nrx == q_rx) rx = nrx;
             if (nf1 == q_f1 && nf2 == q_f2) { f1 = nf1; f2 = nf2; }
             q_x = nx; q_y = ny; q_rx = nrx; q_f1 = nf1; q_f2 = nf2;
         }
         /* 收到有效封包就重新倒數，量超音波期間到達的封包也算新資料。 */
         INTCONbits.GIE = 0; linked = (rx_watchdog_ms != 0); INTCONbits.GIE = 1;
-        if (!linked) { f1 = f2 = q_f1 = q_f2 = 0; }
+        if (!linked) { bench_ready = 0; f1 = f2 = q_f1 = q_f2 = 0; }
         linked = linked && (f1 & F_CONNECTED);
         unlocked = linked && (f2 & F2_UNLOCK);
         ctrl     = unlocked;                     // 只有解鎖後才能操作
@@ -742,7 +774,7 @@ void main(void)
 
         /* ---------- 按鍵（剛按下） ---------- */
         pr1 = (uint8_t)(f1 & ~p1);  p1 = f1;
-        pr2 = (uint8_t)(f2 & ~p2);  p2 = f2;
+        pr2 = (uint8_t)(f2 & ~p2 & ~(F2_UP | F2_DOWN)); /* 試車不錄製、不回放 */  p2 = f2;
         if (!ctrl) { pr1 = 0; pr2 = 0; }
 
         if (pr1 & F_TRIANGLE) siren ^= 1;
@@ -780,6 +812,7 @@ void main(void)
         fwd  = Y_INVERT ? -y : y;
         turn = TURN_INVERT ? -x : x;
         if (fire && fwd > 0) fwd = 0;            // 有火：不能往前
+        if (!bench_ready || !ctrl) { fwd = 0; turn = 0; }
         l = clamp100(fwd + turn);
         r = clamp100(fwd - turn);
 
@@ -834,10 +867,10 @@ void main(void)
         if (r_sign != 0 && sign(r) != 0 && sign(r) != r_sign) t_brake_r = now;
         l_sign = sign(l);  r_sign = sign(r);
 #if USE_MOTOR
-        DRV_SLP = ctrl ? 1 : 0;
+        DRV_SLP = (ctrl && bench_ready) ? 1 : 0;
 #endif
-        motor_set(0, (ctrl && (uint16_t)(now - t_brake_l) >= SWITCH_BRAKE_MS) ? l : 0, gear_max[gear]);
-        motor_set(1, (ctrl && (uint16_t)(now - t_brake_r) >= SWITCH_BRAKE_MS) ? r : 0, gear_max[gear]);
+        motor_set(0, (ctrl && (uint16_t)(now - t_brake_l) >= SWITCH_BRAKE_MS) ? l : 0, gear_max[gear], now);
+        motor_set(1, (ctrl && (uint16_t)(now - t_brake_r) >= SWITCH_BRAKE_MS) ? r : 0, gear_max[gear], now);
 
         /* ---------- 雲台 ---------- */
         if (ctrl && iabs(rx) > 10) {             // 右搖桿：手動，蓋過巡邏
@@ -955,7 +988,7 @@ void main(void)
             uart_puts("S");
             uart_kv("ul", unlocked);
             uart_kv("pad", linked);
-            uart_kv("nb", nfc_beep_count);
+            uart_kv("bz", buz_starts);
             uart_kv("md", mode);
             uart_kv("sr", siren);
             uart_kv("g", gear + 1);
@@ -964,8 +997,8 @@ void main(void)
             uart_kv("fl", (int16_t)a_flame);
             uart_kv("fi", fire);
             uart_kv("ag", ang);
-            uart_kv("bat", (int16_t)batt_mv);
-            uart_kv("ldr", (int16_t)a_ldr);
+            /* 未啟用電池監測，試車時縮短輸出 */
+            /* 未啟用光敏感測 */
             uart_kv("hl", lamp);
             uart_kv("rc", rec);
             uart_kv("rn", rec_n);
@@ -973,6 +1006,7 @@ void main(void)
             uart_kv("bad", (int16_t)(rx_bad & 0x7FFF));
             uart_kv("d", (int16_t)dist_cm);
             uart_kv("rad", radar);
+            uart_kv("arm", bench_ready);
             uart_kv("stop", reverse_blocked);
             uart_puts("\n");
         }
