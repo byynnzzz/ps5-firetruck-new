@@ -1,11 +1,20 @@
-# PS5 履帶消防車
+# PS5 履帶消防車｜微算機期末專題・第 18 組
 
-第 18 組微算機期末專題。PS5 手把透過 ESP32 與 PIC18F4520 控制履帶消防車。
+**LINK 30/55/80**　DualSense 經藍牙連到 ESP32，由 PIC18F4520 控制雙履帶、雲台、警示燈、語音和水泵。
 
-**2026-12-16 試車版**已測通三檔前進、後退與火焰感測噴水。拔除 SG90 後手把連線恢復，電池供電時的雲台分線方案仍待驗證。
+> **暫停通電試車**　八顆 AA 主電池盒接頭曾熔損，原因待查。舊供電圖僅供比對。完成電源檢查並更換受損件前，請勿接電池、USB 或燒錄器。可先執行離線測試。
 
-- [試車步驟、供電圖與目前進度](ps5-firetruck-18/README.md)
-- [PIC 主控程式](ps5-firetruck-18/ps5_lab.X/main.c) · [ESP32 手把與 NFC](ps5-firetruck-18/esp32/my_platform.c)
-- [詳細腳位與編譯說明](ps5-firetruck-18/AGENTS.md) · [行車 CSV、測距、斷線監看](ps5-firetruck-18/tools/monitor)
+### 報告與操作
 
-根目錄的 `開啟消防車工具.command` 是原開發機的本機連結，可能指向另一份程式。編譯這個版本時請確認使用本儲存庫下的 `ps5-firetruck-18/` 原始碼。
+- [兩頁進度報告 PDF](ps5-firetruck-18/docs/progress.pdf) · [可編輯的報告](ps5-firetruck-18/docs/progress.md) · [早期試車紀錄 CSV](ps5-firetruck-18/docs/data/drive-2026-12-16.csv)
+- [手把按鍵與燈號](ps5-firetruck-18/docs/controls.md) · [實作與接線索引](ps5-firetruck-18/README.md) · [自動尋火流程](ps5-firetruck-18/docs/AUTO_FIRE_SEARCH.md)
+- [底板、履帶和齒輪箱 3MF](ps5-firetruck-18/mechanical/README.md) · [腳位與通訊協定](ps5-firetruck-18/AGENTS.md)
+
+### 程式與驗證
+
+- [PIC 主控](ps5-firetruck-18/ps5_lab.X/main.c) · [ESP32 手把與 NFC](ps5-firetruck-18/esp32/my_platform.c) · [行車與尋火監看](ps5-firetruck-18/tools/monitor)
+- [版本、編譯與 HEX](ps5-firetruck-18/firmware/README.md) · [七組離線測試](ps5-firetruck-18/tools/check.sh)
+
+自動尋火預設 `AUTO_DRY_RUN=1`，只模擬該模式的履帶與噴水。雲台會轉動，手動與短按巡邏仍可實際啟泵。手動同向行駛的三檔上限為 30%、55%、80%。連線診斷分辨 `UART LOST` 和 `BT LOST`。
+
+根目錄的 `開啟消防車工具.command` 指向原開發機的另一個目錄。請從這份儲存庫的 `ps5-firetruck-18/` 執行測試與編譯。

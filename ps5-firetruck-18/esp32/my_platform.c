@@ -12,7 +12,7 @@
  *        f1 : bit0 已連線, bit1 ○, bit2 ←, bit3 →, bit4 ×, bit5 △, bit6 L1, bit7 R1
  *        f2 : bit0 □, bit1 ↑, bit2 ↓, bit3 R3, bit4 已解鎖
  *   2. 收 PIC (GPIO16，經 1k/2k 分壓) 的指令：
- *        "!R ms" 震動、"!L r g b" 燈條、"S k=v ..." 狀態（給手機儀表板）
+ *        "!R ms" 震動、"!L r g b" 燈條、"S k=v ..." 狀態（pm=0 關泵、1 手動、2 自動）
  *   3. RC522 NFC 刷卡解鎖（SPI：SCK 18、MISO 19、MOSI 23、SDA 5、RST 4，VCC 3.3V）
  *        KEY_UID 全為 0 時：開機後刷的第一張卡就是鑰匙；同一張卡再刷一次 = 上鎖
  *        USB 序列埠會印出卡號，想固定鑰匙就把卡號填進 KEY_UID
@@ -646,7 +646,7 @@ static void my_platform_on_controller_data(uni_hid_device_t* d, uni_controller_t
 
     f2 = 0;
     if (gp->buttons & BUTTON_X)          f2 |= F2_SQUARE;   /* X = □ */
-    if (gp->dpad & DPAD_UP_BIT)          f2 |= F2_UP;
+    if (gp->dpad & DPAD_UP_BIT)          f2 |= F2_UP;       /* 持續傳送，PIC 判斷手動噴水 */
     if (gp->dpad & DPAD_DOWN_BIT)        f2 |= F2_DOWN;
     if (gp->buttons & BUTTON_THUMB_R)    f2 |= F2_R3;
     g_f2 = f2;
