@@ -2518,7 +2518,15 @@ void main(void)
 #else
             && rec != REC_PLAY
 #endif
-        ) drive_max = manual_max[drive_gear];
+        ) {
+            drive_max = manual_max[drive_gear];
+            /* 僅手動直行大推時提早給力，兩側都必須已通過停車與換向保護。
+             * 推到底時從 60 起步，原斜坡追上後接手。各檔輸出上限不變。 */
+            if (!turn && !fire && !pump && l == r && iabs(fwd) > 58) {
+                int16_t start = iabs(fwd) - 40;
+                if (iabs(l) < start) l = r = l > 0 ? start : -start;
+            }
+        }
         motor_set(0,enable_drive ? l : 0,drive_max);
         motor_set(1,enable_drive ? r : 0,drive_max);
 #if USE_AUTO_SEARCH
